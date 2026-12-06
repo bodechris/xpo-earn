@@ -9,7 +9,7 @@ function SectionLabel({number,children}:{number:string;children:React.ReactNode}
 function Brand(){return <a className="brand" href="#top" aria-label="BiznesXpo Earn"><Image src="/bx_horizontal_logo_light.svg" alt="BiznesXpo" width={152} height={41}/><span className="brand-sub">Earn</span></a>;}
 
 const steps = [
-  ["01", "Check your eligibility", "Tell us about your work and the kinds of tasks you perform."],
+  ["01", "Check your eligibility", "Confirm your work is eligible and that you can record at least 12 hours per week."],
   ["02", "Record eligible tasks", "Follow the recording guidelines and only capture work you have permission to share."],
   ["03", "Earn for approved work", "Submit recordings for review. Eligible, approved submissions can qualify for payment."],
 ];
@@ -17,6 +17,7 @@ const questions = [
   ["What is the programme for?", "The programme collects examples of real-world work that may be used to develop and evaluate AI systems."],
   ["Do I need to change how I work?", "The idea is to capture eligible tasks you already perform, following the specific recording instructions."],
   ["What type of work qualifies?", "Genuine hands-on tasks at commercial workplaces of registered businesses, in eligible countries. Household tasks, office or computer work and staged activity are not accepted."],
+  ["How many hours do I need to commit each week?", "You must be able to consistently record at least 12 hours per week. Applications below this minimum are not accepted. Meeting the minimum does not guarantee approval."],
   ["Can I record confidential work?", "No. Do not record confidential information, personal data, client materials or anything you are not authorised to share."],
   ["How much can I earn?", "Rates, eligibility, available tasks and payment conditions depend on the opportunity. These must be confirmed before participation."],
   ["What happens after I register?", "Your details are reviewed before you receive instructions for eligible recording tasks. Registration does not guarantee acceptance or payment."],
@@ -35,7 +36,7 @@ export default function Home() {
         <div className="hero-copy">
           
           <h1>Earn more doing what<br className="desktop-break"/> you already do!</h1>
-          <p>Earn additional income by recording eligible tasks you already perform at work. Turn everyday expertise into a new earning opportunity, without learning an entirely new profession.</p>
+          <p>Earn additional income by recording eligible tasks you already perform at work. Turn everyday expertise into a new earning opportunity, without learning an entirely new profession. A minimum of 12 recording hours per week is required.</p>
           <div className="hero-actions"><Signup /><a className="pill eligibility-button" href="#eligibility">Check if you’re eligible <Icon direction="s"/></a></div>
         </div>
         <div className="programme-discovery">
