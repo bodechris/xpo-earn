@@ -2,10 +2,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Icon from "./icons";
+import {trackEarn} from "./analytics";
 import { FiCheck, FiClock, FiMail, FiFileText } from "react-icons/fi";
 import { workNames } from "./work-categories";
 
 export default function Signup(){
+ const started=useRef(false);
  const dialog=useRef<HTMLDialogElement>(null);
  const titleId=useId();
  const successTitle=useRef<HTMLHeadingElement>(null);
@@ -21,7 +23,7 @@ export default function Signup(){
  const [start,setStart]=useState("next-day");
  function open(){
   const d=dialog.current;if(!d||d.open)return;
-  d.removeAttribute("data-closing");d.showModal();d.scrollTop=0;
+  d.removeAttribute("data-closing");d.showModal();d.scrollTop=0;if(!done)trackEarn("application_open");
  }
  function close(){
   const d=dialog.current;if(!d?.open||d.hasAttribute("data-closing"))return;
@@ -35,9 +37,9 @@ export default function Signup(){
    const data=Object.fromEntries(new FormData(e.currentTarget));
    if(belowMinimum){setStatus("A minimum of 12 recording hours per week is required.");dialog.current?.querySelector<HTMLInputElement>('input[name="weeklyHours"]')?.focus();return;}
    const response=await fetch("/api/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-   if(!response.ok){const result=await response.json().catch(()=>null);if(response.status===409){setEmailState("duplicate");dialog.current?.querySelector<HTMLInputElement>('input[name="email"]')?.focus();}throw new Error((response.status===400||response.status===409)&&result?.error?result.error:"Unable to submit right now. Please try again.");}
-   setDone(true);dialog.current?.scrollTo({top:0});requestAnimationFrame(()=>successTitle.current?.focus({preventScroll:true}));
-  }catch(err){setStatus(err instanceof Error?err.message:"Unable to submit.");}finally{setBusy(false);}
+   if(!response.ok){const result=await response.json().catch(()=>null);if(response.status===409){trackEarn("duplicate_application");setEmailState("duplicate");dialog.current?.querySelector<HTMLInputElement>('input[name="email"]')?.focus();}throw new Error((response.status===400||response.status===409)&&result?.error?result.error:"Unable to submit right now. Please try again.");}
+   trackEarn("application_success");setDone(true);dialog.current?.scrollTo({top:0});requestAnimationFrame(()=>successTitle.current?.focus({preventScroll:true}));
+  }catch(err){trackEarn("application_error");setStatus(err instanceof Error?err.message:"Unable to submit.");}finally{setBusy(false);}
  }
  return <>
  <button type="button" className="pill signup-button" onClick={open}>Sign up <Icon direction="ne"/></button>
@@ -60,7 +62,7 @@ export default function Signup(){
     <button type="button" className="drawer-close pill" onClick={close} autoFocus>Close <Icon direction="close"/></button>
     <div><span className="drawer-kicker">Your next opportunity</span><h3>Real work.<br/>Real expertise.</h3><p>Record eligible hands-on tasks at your commercial workplace. You must commit to at least 12 recording hours per week. All applications and recordings are subject to review.</p></div>
    </aside>
-   <form className="drawer-form" onSubmit={submit} onChange={()=>{if(status)setStatus("");}}>
+   <form className="drawer-form" onSubmit={submit} onChange={()=>{if(!started.current){started.current=true;trackEarn("application_start");}if(status)setStatus("");}}>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">01 / About you</span><h3>Let’s get to know you.</h3></div><div className="form-fields">
       <label>Full name<input name="name" autoComplete="name" required maxLength={120}/></label>
       <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e=>{setEmail(e.target.value);setEmailState("idle");}} aria-invalid={emailState==="duplicate"} aria-describedby={titleId+"-email"}/></label><div id={titleId+"-email"} aria-live="polite">{emailState==="duplicate"?<p className="availability-note">An application already exists for this email. Please check your inbox or contact <a href="mailto:chris@biznesxpo.com">our team</a> for assistance.</p>:emailState==="unknown"?<p className="availability-hint">We will verify your email when you submit.</p>:null}</div>
