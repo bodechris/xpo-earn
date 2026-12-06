@@ -21,7 +21,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:
 /* Stacked editorial frame and signature motion */
 :root{--signature-ease:cubic-bezier(.16,1,.1,1)}
 html{scroll-behavior:auto}body{background:#080808}
-.site{isolation:isolate;width:calc(100% - clamp(28px,10vw,160px));max-width:1600px;margin:44px auto 0;border:1px solid #414141;border-radius:24px 24px 0 0;background:#080808}
+.site{isolation:isolate;width:calc(100% - clamp(28px,10vw,160px));max-width:1600px;margin:44px auto 0;border:1px solid #141414;border-radius:24px 24px 0 0;background:#080808}
 .site:before,.site:after{display:block;pointer-events:none;position:absolute;height:48px;border:1px solid #505050;background:#303030;border-radius:20px 20px 0 0;left:3%;width:94%;top:-13px;z-index:-1}
 .site:after{left:6%;width:88%;top:-26px;background:#474747;border-color:#626262;z-index:-2}
 .hero{border-radius:23px 23px 0 0;background:radial-gradient(ellipse at 50% 30%,#222 0%,#141414 48%,#080808 85%);padding:18px 24px 0}
