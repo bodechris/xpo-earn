@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Icon from "./icons";
 import { FiCheck, FiClock, FiMail, FiFileText } from "react-icons/fi";
@@ -11,6 +11,9 @@ export default function Signup(){
  const successTitle=useRef<HTMLHeadingElement>(null);
  const closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [status,setStatus]=useState(""),[busy,setBusy]=useState(false),[done,setDone]=useState(false);
+ const [email,setEmail]=useState("");
+ const [emailState,setEmailState]=useState<"idle"|"checking"|"duplicate"|"available"|"unknown">("idle");
+ useEffect(()=>{if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))return;const controller=new AbortController();const timer=setTimeout(async()=>{try{const res=await fetch("/api/signup",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({email}),signal:controller.signal});if(!res.ok)throw Error();const data=await res.json();if(!controller.signal.aborted)setEmailState(data.duplicate?"duplicate":"available");}catch{if(!controller.signal.aborted)setEmailState("unknown");}},500);return()=>{clearTimeout(timer);controller.abort();};},[email]);
  const [weekly,setWeekly]=useState("");
  const hoursValid=weekly!==""&&Number(weekly)>=12&&Number(weekly)<=168&&Number(weekly)*2%1===0;
  const belowMinimum=weekly!==""&&Number(weekly)<12;
@@ -27,12 +30,12 @@ export default function Signup(){
   closeTimer.current=setTimeout(()=>{d.close();d.removeAttribute("data-closing");closeTimer.current=null;},700);
  }
  async function submit(e:FormEvent<HTMLFormElement>){
-  e.preventDefault();setBusy(true);setStatus("");
+  e.preventDefault();if(busy||emailState==="duplicate")return;setBusy(true);setStatus("");
   try{
    const data=Object.fromEntries(new FormData(e.currentTarget));
    if(belowMinimum){setStatus("A minimum of 12 recording hours per week is required.");dialog.current?.querySelector<HTMLInputElement>('input[name="weeklyHours"]')?.focus();return;}
    const response=await fetch("/api/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-   if(!response.ok){const result=await response.json().catch(()=>null);throw new Error(response.status===400&&result?.error?result.error:"Unable to submit right now. Please try again.");}
+   if(!response.ok){const result=await response.json().catch(()=>null);if(response.status===409){setEmailState("duplicate");dialog.current?.querySelector<HTMLInputElement>('input[name="email"]')?.focus();}throw new Error((response.status===400||response.status===409)&&result?.error?result.error:"Unable to submit right now. Please try again.");}
    setDone(true);dialog.current?.scrollTo({top:0});requestAnimationFrame(()=>successTitle.current?.focus({preventScroll:true}));
   }catch(err){setStatus(err instanceof Error?err.message:"Unable to submit.");}finally{setBusy(false);}
  }
@@ -60,7 +63,7 @@ export default function Signup(){
    <form className="drawer-form" onSubmit={submit} onChange={()=>{if(status)setStatus("");}}>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">01 / About you</span><h3>Let’s get to know you.</h3></div><div className="form-fields">
       <label>Full name<input name="name" autoComplete="name" required maxLength={120}/></label>
-      <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
+      <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e=>{setEmail(e.target.value);setEmailState("idle");}} aria-invalid={emailState==="duplicate"} aria-describedby={titleId+"-email"}/></label><div id={titleId+"-email"} aria-live="polite">{emailState==="duplicate"?<p className="availability-note">An application already exists for this email. Please check your inbox or contact <a href="mailto:chris@biznesxpo.com">our team</a> for assistance.</p>:emailState==="unknown"?<p className="availability-hint">We will verify your email when you submit.</p>:null}</div>
       <label>Phone / WhatsApp (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40}/></label>
       <label>City and country<input name="location" required maxLength={160}/></label>
     </div></div>
@@ -77,7 +80,7 @@ export default function Signup(){
     </div></div>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">04 / Confirmation</span><h3>Ready to apply?</h3></div><div className="form-fields">
       <p className="application-legal">Please read our <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a>, <a href="/cookies" target="_blank" rel="noopener noreferrer">Cookie policy</a> and <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of use</a> before applying.</p><label className="consent"><input type="checkbox" name="consent" value="yes" required/>I have read the privacy policy and agree to the website terms. I agree to be contacted about this programme and understand that recordings may be used for AI development. I will only record work I have permission to share.</label>
-      <button className="pill signup-button" disabled={busy||!hoursValid} type="submit">{busy?"Submitting…":"Submit application"} <Icon direction="ne"/></button><p role="alert">{status}</p>
+      <button className="pill signup-button" disabled={busy||!hoursValid||emailState==="duplicate"} type="submit">{busy?"Submitting…":"Submit application"} <Icon direction="ne"/></button><p role="alert">{status}</p>
     </div></div>
    </form>
    <aside className="drawer-card drawer-guidance"><span className="drawer-kicker">Before you apply</span><h3>Keep it genuine.</h3><p>Only record real, eligible hands-on work. Never capture confidential information or compromise safety.</p><p>After reviewing your application, we will share the next steps if your work is a fit.</p></aside>
