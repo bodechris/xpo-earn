@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname, isAbsolute } from "node:path";
 import { workNames } from "../../work-categories";
@@ -20,7 +21,7 @@ export async function POST(request:Request){
   if(data.start==="later"&&(typeof data.startDetails!=="string"||!data.startDetails.trim()||data.startDetails.length>160))return Response.json({error:"Please enter your expected start timeframe."},{status:400});
   const availability={dailyHours:daily,weeklyHours:weekly,canCommitTwelveHours:weekly>=12,start:data.start,startDetails:data.start==="later"?data.startDetails.trim():null};
   const path=process.env.EARN_SIGNUP_FILE;if(!path||!isAbsolute(path))return Response.json({error:"Storage not configured"},{status:503});
-  await mkdir(dirname(path),{recursive:true,mode:0o700});await appendFile(path,JSON.stringify({...fields,...availability,consent:true,policyVersion:"2026-12-06",submittedAt:new Date().toISOString()})+"\n",{encoding:"utf8",mode:0o600});
+  await mkdir(dirname(path),{recursive:true,mode:0o700});await appendFile(path,JSON.stringify({...fields,...availability,consent:true,policyVersion:"2026-12-06",notificationId:randomUUID(),submittedAt:new Date().toISOString()})+"\n",{encoding:"utf8",mode:0o600});
   return Response.json({ok:true},{status:201});
  }catch{return Response.json({error:"Unable to save application"},{status:500});}
 }
