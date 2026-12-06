@@ -1,0 +1,21 @@
+export const categories=[
+ {name:"Agriculture or landscaping",video:"agriculture.mp4"},
+ {name:"Auto services"},
+ {name:"Carpentry, cabinetmaking or woodwork"},
+ {name:"Commercial cleaning or janitorial"},
+ {name:"Construction",video:"construction.mp4"},
+ {name:"Event venues"},
+ {name:"Food and beverage production"},
+ {name:"Hair salons"},
+ {name:"Hotels or lodging"},
+ {name:"Logistics, warehousing or moving",video:"warehouse.mp4"},
+ {name:"Manufacturing or fabrication",video:"welding.mp4"},
+ {name:"Plumbing, HVAC or electrical",video:"plumbing.mp4"},
+ {name:"Restaurants or commercial kitchens"},
+ {name:"Retail or commerce"},
+ {name:"Waste, recycling or sanitation"},
+ {name:"Pet or animal services"},
+ {name:"Facilities or property management"},
+ {name:"Medical or chemical lab work"},
+] as const;
+export const workNames=categories.map(category=>category.name);
