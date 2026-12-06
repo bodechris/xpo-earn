@@ -12,10 +12,10 @@ export async function POST(request:Request){
   for(const [key,max] of Object.entries(limits)){const value=data[key];if(typeof value!=="string"||value.length>max||(key!=="phone"&&!value.trim()))return Response.json({error:"Invalid application"},{status:400});fields[key]=value.trim();}
   if(!workNames.some(name=>name===fields.occupation))return Response.json({error:"Please select an eligible work category."},{status:400});
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)||data.consent!=="yes")return Response.json({error:"Invalid application"},{status:400});
-  const daily=Number(data.dailyHours),weekly=Number(data.weeklyHours);
-  if(typeof data.dailyHours!=="string"||typeof data.weeklyHours!=="string"||!Number.isFinite(daily)||!Number.isFinite(weekly)||daily<0.5||daily>24||weekly<0.5||weekly>168||daily*2%1!==0||weekly*2%1!==0)return Response.json({error:"Enter valid daily and weekly hours in half-hour increments."},{status:400});
-  if(weekly>daily*7)return Response.json({error:`At ${daily} hours per day, the maximum is ${daily*7} hours per week. Please adjust your availability.`},{status:400});
-  if(weekly<daily)return Response.json({error:"Weekly hours cannot be less than your hours per working day."},{status:400});
+  const weekly=Number(data.weeklyHours);
+  const daily=data.dailyHours===undefined||data.dailyHours===null||data.dailyHours===""?null:Number(data.dailyHours);
+  if(typeof data.weeklyHours!=="string"||!Number.isFinite(weekly)||weekly<0||weekly>168||weekly*2%1!==0)return Response.json({error:"Enter valid weekly hours in half-hour increments."},{status:400});
+  if(daily!==null&&(typeof data.dailyHours!=="string"||!Number.isFinite(daily)||daily<0.5||daily>24||daily*2%1!==0))return Response.json({error:"Enter valid estimated daily hours or leave them blank."},{status:400});
   if(weekly<12)return Response.json({error:"A minimum of 12 recording hours per week is required. Applications below this minimum cannot be accepted."},{status:400});
   if(!["next-day","within-week","within-two-weeks","later"].includes(data.start))return Response.json({error:"Please choose a start timeframe."},{status:400});
   if(data.start==="later"&&(typeof data.startDetails!=="string"||!data.startDetails.trim()||data.startDetails.length>160))return Response.json({error:"Please enter your expected start timeframe."},{status:400});
