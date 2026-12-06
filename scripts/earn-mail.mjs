@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { isAbsolute } from "node:path";
 const file=process.env.EARN_SIGNUP_FILE,from=process.env.EARN_MAIL_FROM,admin=process.env.EARN_MAIL_ADMIN,region=process.env.AWS_REGION;
 if(!file||!isAbsolute(file)||!from||!admin||!region)throw Error("Mail configuration missing");
+const logos=await Promise.all(["light","dark"].map(async variant=>({RawContent:await readFile(new URL("../public/bx_horizontal_logo_"+variant+".png",import.meta.url)),FileName:"biznesxpo-"+variant+".png",ContentType:"image/png",ContentDisposition:"INLINE",ContentId:"bx-logo-"+variant,ContentTransferEncoding:"BASE64"})));
 const client=new SESv2Client({region,maxAttempts:2});
 const journal=file+".mail.jsonl";
 async function read(path){try{return (await readFile(path,"utf8")).split("\n").filter(Boolean).flatMap(line=>{try{return [JSON.parse(line)]}catch{return []}})}catch(e){if(e.code==="ENOENT")return [];throw e}}
@@ -36,7 +37,7 @@ for(const e of await read(file+".admin.jsonl")){
 console.log("Pending notifications:",jobs.filter(m=>!sent.has(m.key)).length);
 for(const m of jobs){
   const key=m.key;if(sent.has(key))continue;
-  try{const result=await client.send(new SendEmailCommand({FromEmailAddress:from,Destination:{ToAddresses:[m.to]},ReplyToAddresses:[admin],Content:{Simple:{Subject:{Data:m.subject,Charset:"UTF-8"},Body:{Text:{Data:m.body,Charset:"UTF-8"},Html:{Data:emailHtml(m),Charset:"UTF-8"}}}}}),{abortSignal:AbortSignal.timeout(20000)});
+  try{const result=await client.send(new SendEmailCommand({FromEmailAddress:from,Destination:{ToAddresses:[m.to]},ReplyToAddresses:[admin],Content:{Simple:{Attachments:logos,Subject:{Data:m.subject,Charset:"UTF-8"},Body:{Text:{Data:m.body,Charset:"UTF-8"},Html:{Data:emailHtml(m).replaceAll("https://earn.biznesxpo.com/bx_horizontal_logo_light.png","cid:bx-logo-light").replaceAll("https://earn.biznesxpo.com/bx_horizontal_logo_dark.png","cid:bx-logo-dark"),Charset:"UTF-8"}}}}}),{abortSignal:AbortSignal.timeout(20000)});
   await appendFile(journal,JSON.stringify({key,messageId:result.MessageId,at:new Date().toISOString()})+"\n",{mode:0o600});sent.add(key);console.log("SES accepted:",m.kind,result.MessageId);
   }catch(e){failed=true;console.error("Notification delivery failed:",m.kind,e.name,e.$metadata?.httpStatusCode||"");}
 }
