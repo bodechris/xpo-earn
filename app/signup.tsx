@@ -8,7 +8,10 @@ export default function Signup(){
  const titleId=useId();
  const closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [status,setStatus]=useState(""),[busy,setBusy]=useState(false),[done,setDone]=useState(false);
- const [weekly,setWeekly]=useState("10");
+ const [daily,setDaily]=useState("");
+ const [weekly,setWeekly]=useState("");
+ const hoursValid=daily!==""&&weekly!==""&&Number(daily)>=0.5&&Number(daily)<=24&&Number(weekly)>=0.5&&Number(weekly)<=168;
+ const inconsistent=hoursValid&&(Number(weekly)>Number(daily)*7||Number(weekly)<Number(daily));
  const [start,setStart]=useState("next-day");
  function open(){
   const d=dialog.current;if(!d||d.open)return;
@@ -24,6 +27,8 @@ export default function Signup(){
   e.preventDefault();setBusy(true);setStatus("");
   try{
    const data=Object.fromEntries(new FormData(e.currentTarget));
+   if(inconsistent){setStatus("Please adjust your daily or weekly recording hours.");dialog.current?.querySelector<HTMLInputElement>('input[name="weeklyHours"]')?.focus();return;}
+   data.tenHours=Number(weekly)>=10?"yes":"no";
    const response=await fetch("/api/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
    if(!response.ok){const result=await response.json().catch(()=>null);throw new Error(response.status===400&&result?.error?result.error:"Unable to submit right now. Please try again.");}
    setDone(true);dialog.current?.scrollTo({top:0});
@@ -55,16 +60,16 @@ export default function Signup(){
       <label>Tasks you could record<textarea name="tasks" required maxLength={1500} rows={4}/></label>
     </div></div>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">03 / Availability</span><h3>How much time can you commit?</h3><p>Tell us what you can reliably record each week.</p></div><div className="form-fields">
-      <label>Consistent recording hours per day<input name="dailyHours" type="number" min="0.5" max="24" step="0.5" required placeholder="e.g. 2"/></label>
-      <label>Consistent recording hours per week<input name="weeklyHours" type="number" min="0.5" max="168" step="0.5" required value={weekly} onChange={e=>setWeekly(e.target.value)}/></label>
-      <fieldset><legend>Can you consistently record at least 10 hours per week?</legend><div className="choice-row"><label><input type="radio" name="tenHours" value="yes" required/>Yes</label><label><input type="radio" name="tenHours" value="no" required/>No</label></div></fieldset>
+      <label>Typical recording hours per working day<input name="dailyHours" type="number" min="0.5" max="24" step="0.5" required placeholder="e.g. 2" value={daily} onChange={e=>{setDaily(e.target.value);setStatus("");}}/></label>
+      <label>Consistent recording hours per week<input name="weeklyHours" type="number" min="0.5" max="168" step="0.5" required placeholder="e.g. 10" value={weekly} onChange={e=>{setWeekly(e.target.value);setStatus("");}} aria-invalid={inconsistent} aria-describedby={titleId+"-hours"}/></label>
+      <div id={titleId+"-hours"} aria-live="polite">{inconsistent?<p className="availability-note">{Number(weekly)>Number(daily)*7?`At ${daily} hours per day, you can record at most ${Number(daily)*7} hours in a seven-day week. Increase your daily hours or reduce your weekly hours.`:"Weekly hours cannot be less than your recording hours per working day."}</p>:<p className="availability-note">For example, 2 hours per day for 5 days equals 10 hours per week.</p>}{hoursValid&&!inconsistent&&<p>{Number(weekly)>=10?"Your stated availability meets the 10-hour weekly commitment.":"Your stated availability is below the 10-hour weekly commitment."}</p>}</div>
       {weekly!==""&&Number(weekly)<10&&<p className="availability-note">You have indicated fewer than 10 hours per week. We will review your availability.</p>}
       <label>How soon can you start?<select name="start" value={start} onChange={e=>setStart(e.target.value)} required><option value="next-day">Next day after approval</option><option value="within-week">Within one week of approval</option><option value="within-two-weeks">Within two weeks of approval</option><option value="later">Later / other</option></select></label>
       {start==="later"&&<label>Expected start date or timeframe<input name="startDetails" required maxLength={160}/></label>}
     </div></div>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">04 / Confirmation</span><h3>Ready to apply?</h3></div><div className="form-fields">
       <label className="consent"><input type="checkbox" name="consent" value="yes" required/>I agree to be contacted about this programme and understand that recordings may be used for AI development. I will only record work I have permission to share.</label>
-      <button className="pill signup-button" disabled={busy} type="submit">{busy?"Submitting…":"Submit application"} <Icon direction="ne"/></button><p role="alert">{status}</p>
+      <button className="pill signup-button" disabled={busy||inconsistent} type="submit">{busy?"Submitting…":"Submit application"} <Icon direction="ne"/></button><p role="alert">{status}</p>
     </div></div>
    </form>}
    <aside className="drawer-card drawer-guidance"><span className="drawer-kicker">Before you apply</span><h3>Keep it genuine.</h3><p>Only record real, eligible hands-on work. Never capture confidential information or compromise safety.</p><p>After reviewing your application, we will share the next steps if your work is a fit.</p></aside>
