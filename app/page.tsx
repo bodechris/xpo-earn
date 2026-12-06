@@ -4,6 +4,8 @@ import EligibleWork from "./eligible-work";
 import Icon from "./icons";
 import Image from "next/image";
 
+function SectionLabel({number,children}:{number:string;children:React.ReactNode}){return <div className="editorial-label"><span className="editorial-index">{number}</span><span className="editorial-line" aria-hidden="true"/><span>{children}</span></div>;}
+
 function Brand(){return <a className="brand" href="#top" aria-label="BiznesXpo Earn"><Image src="/bx_horizontal_logo_light.svg" alt="BiznesXpo" width={152} height={41}/><span className="brand-sub">Earn</span></a>;}
 
 const steps = [
@@ -43,14 +45,14 @@ export default function Home() {
         <div className="wave" aria-hidden="true"><svg viewBox="0 0 1440 280" preserveAspectRatio="none"><defs><linearGradient id="dune" x1="0" y1="0" x2="0.3" y2="1"><stop stopColor="#555"/><stop offset=".5" stopColor="#171717"/><stop offset="1" stopColor="#080808"/></linearGradient></defs><path fill="#262626" d="M0 110 Q260 195 550 110 T1440 35 V280 H0Z"/><path fill="url(#dune)" d="M0 150 Q420 240 780 130 T1440 0 V280 H0Z"/><path fill="#080808" d="M0 245 Q450 200 850 210 T1440 125 V280 H0Z"/></svg></div>
       </section>
       <section className="section about" id="about">
-        <div aria-hidden="true"/>
+        <SectionLabel number="01">The opportunity</SectionLabel>
         <div><h2>Your everyday expertise has value. Discover a new way to put it to work.</h2><p className="offset-copy">From skilled trades to everyday hands-on commercial work, the programme gives eligible participants a way to contribute real-world work examples to AI development and earn for approved submissions.</p></div>
         <div className="metrics">{[["01","Your existing skills"],["03","Simple steps"],["100%","Voluntary participation"]].map(([n,t])=><div key={t}><span>{t}</span><strong>{n}</strong></div>)}</div>
       </section>
       <EligibleWork />
-      <section className="section how" id="how"><div aria-hidden="true"/><h2>Three steps.<br/>A new possibility.</h2><div className="steps">{steps.map(([n,t,d])=><article key={n}><span className="step-number">{n} /</span><h3>{t}</h3><p>{d}</p></article>)}</div></section>
+      <section className="section how" id="how"><SectionLabel number="02">How it works</SectionLabel><h2>Three steps.<br/>A new possibility.</h2><div className="steps">{steps.map(([n,t,d])=><article key={n}><span className="step-number">{n} /</span><h3>{t}</h3><p>{d}</p></article>)}</div></section>
       
-      <section className="section faq" id="faq"><div aria-hidden="true"/><div><h2>Good to know.</h2>{questions.map(([q,a])=><details key={q}><summary>{q}<span><Icon direction="plus"/></span></summary><p>{a}</p></details>)}</div></section>
+      <section className="section faq" id="faq"><SectionLabel number="03">Your questions, answered</SectionLabel><div><h2>Frequently Asked Questions.</h2><p className="faq-intro">Everything you need to know about the programme, eligible work, recording requirements and getting paid before you sign up.</p>{questions.map(([q,a])=><details key={q}><summary>{q}<span><Icon direction="plus"/></span></summary><p>{a}</p></details>)}</div></section>
       <footer className="big-footer"><div className="footer-main"><h2>Make more of<br/>what you do.</h2><p>Your everyday expertise could open up new earning opportunities.</p><Signup /></div><div className="footer-links"><Brand /><div><a href="#about">The programme</a><a href="#how">How it works</a><a href="#eligibility">Eligibility</a><a href="#faq">FAQs</a></div><a href="#top">Back to top <Icon direction="n"/></a></div><small>© 2026 BiznesXpo. Participation is subject to eligibility and applicable terms.</small></footer>
     </main>
   );
