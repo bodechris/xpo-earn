@@ -9,7 +9,7 @@ function SectionLabel({number,children}:{number:string;children:React.ReactNode}
 function Brand(){return <a className="brand" href="#top" aria-label="BiznesXpo Earn"><Image src="/bx_horizontal_logo_light.svg" alt="BiznesXpo" width={152} height={41}/><span className="brand-sub">Earn</span></a>;}
 
 const steps = [
-  ["01", "Check your eligibility", "Confirm your work is eligible and that you can record at least 12 hours per week."],
+  ["01", "Check your eligibility", "Confirm your work is eligible, you own a supported phone and you can record at least 12 hours per week."],
   ["02", "Record eligible tasks", "Follow the recording guidelines and only capture work you have permission to share."],
   ["03", "Earn for approved work", "Submit recordings for review. Eligible, approved submissions can qualify for payment."],
 ];
@@ -18,6 +18,7 @@ const questions = [
   ["Do I need to change how I work?", "The idea is to capture eligible tasks you already perform, following the specific recording instructions."],
   ["What type of work qualifies?", "Genuine hands-on tasks at commercial workplaces of registered businesses, in eligible countries. Household tasks, office or computer work and staged activity are not accepted."],
   ["How many hours do I need to commit each week?", "You must be able to consistently record at least 12 hours per week. Applications below this minimum are not accepted. Meeting the minimum does not guarantee approval."],
+  ["Which phones are supported?", "You must use your own iPhone 12 or newer, Samsung Galaxy S21 or newer, or Google Pixel 6 or newer. Other phones, GoPros, smart glasses and other cameras are not supported."],
   ["Can I record confidential work?", "No. Do not record confidential information, personal data, client materials or anything you are not authorised to share."],
   ["How much can I earn?", "Rates, eligibility, available tasks and payment conditions depend on the opportunity. These must be confirmed before participation."],
   ["What happens after I register?", "Your details are reviewed before you receive instructions for eligible recording tasks. Registration does not guarantee acceptance or payment."],
