@@ -35,7 +35,7 @@ export default function Signup(){
   <div className="drawer-grid">
    <div className="drawer-intro drawer-card">
     <span className="drawer-kicker">BiznesXpo Earn / Application</span>
-    <h2 id={titleId}>{done?"Interest registered.":"Make more of what you do."}</h2>
+    <h2 id={titleId}>{done?"Interest registered.":"Make more from what you already do."}</h2>
     <p>{done?"Your application has been received for review. Registration is not confirmation of acceptance.":"Tell us about yourself, your everyday work and the time you can commit to the programme."}</p>
    </div>
    <aside className="drawer-aside drawer-card">
