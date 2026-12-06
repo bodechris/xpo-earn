@@ -19,7 +19,6 @@ export default function EligibleWork(){
    </div>
    <div className="work-sidebar"><h3>Eligible work categories</h3><p>Select a category to explore.</p><div className="work-list" data-lenis-prevent>{work.map((c,i)=><button key={c.name} type="button" aria-pressed={selected===i} onClick={()=>setSelected(i)}><span className="category-dot"/><span>{c.name}</span>{c.video&&<Icon direction="e"/>}</button>)}</div></div>
   </div>
-  <div className="extra-example"><video src="/assets/sewing.mp4" controls playsInline preload="none" aria-label="Sewing recording example"/><div><h3>Another hands-on example: sewing</h3><p>Commercial sewing may fall under manufacturing or fabrication. Confirm the specific task before recording.</p></div></div>
   <div className="work-exclusions"><h3>What is not accepted?</h3><div>{["Household tasks","Office or computer work","Staged activity"].map(t=><span key={t}><Icon direction="close"/>{t}</span>)}</div></div>
   <div className="work-apply"><p>Does your work fit these requirements, and can you commit to at least 12 recording hours per week? Register your interest for an eligibility review.</p><Signup/></div>
  </section>
