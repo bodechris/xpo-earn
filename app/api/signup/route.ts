@@ -1,6 +1,6 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname, isAbsolute } from "node:path";
-export const runtime="nodejs";
+
 export async function POST(request:Request){
  try {
   const raw=await request.text();if(raw.length>12000)return Response.json({error:"Too large"},{status:413});
