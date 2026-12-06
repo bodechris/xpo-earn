@@ -37,7 +37,10 @@ export default function Home() {
           <h1>Earn more doing what<br className="desktop-break"/> you already do!</h1>
           <p>Earn additional income by recording eligible tasks you already perform at work. Turn everyday expertise into a new earning opportunity, without learning an entirely new profession.</p>
           <div className="hero-actions"><Signup /><a className="pill eligibility-button" href="#eligibility">Check if you’re eligible <Icon direction="s"/></a></div>
-          <a className="sub-link" href="#how">Discover how it works <Icon direction="s"/></a>
+        </div>
+        <div className="programme-discovery">
+          <h2>Learn how this<br className="desktop-break"/> programme works.</h2>
+          <a className="pill discovery-button" href="#how">Discover how it works <Icon direction="s"/></a>
         </div>
         <div className="hero-visual">
           <video className="hero-video" controls playsInline preload="metadata" src="/assets/Robots%20will%20also%20learn%20from%20humans%2C%20micro1%20robotics.mp4" aria-label="How robots learn from human work"/>
