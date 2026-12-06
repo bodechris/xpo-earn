@@ -2,11 +2,13 @@
 import { useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Icon from "./icons";
+import { FiCheck, FiClock, FiMail, FiFileText } from "react-icons/fi";
 import { workNames } from "./work-categories";
 
 export default function Signup(){
  const dialog=useRef<HTMLDialogElement>(null);
  const titleId=useId();
+ const successTitle=useRef<HTMLHeadingElement>(null);
  const closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [status,setStatus]=useState(""),[busy,setBusy]=useState(false),[done,setDone]=useState(false);
  const [weekly,setWeekly]=useState("");
@@ -31,23 +33,31 @@ export default function Signup(){
    if(belowMinimum){setStatus("A minimum of 12 recording hours per week is required.");dialog.current?.querySelector<HTMLInputElement>('input[name="weeklyHours"]')?.focus();return;}
    const response=await fetch("/api/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
    if(!response.ok){const result=await response.json().catch(()=>null);throw new Error(response.status===400&&result?.error?result.error:"Unable to submit right now. Please try again.");}
-   setDone(true);dialog.current?.scrollTo({top:0});
+   setDone(true);dialog.current?.scrollTo({top:0});requestAnimationFrame(()=>successTitle.current?.focus({preventScroll:true}));
   }catch(err){setStatus(err instanceof Error?err.message:"Unable to submit.");}finally{setBusy(false);}
  }
  return <>
  <button type="button" className="pill signup-button" onClick={open}>Sign up <Icon direction="ne"/></button>
  <dialog ref={dialog} className="signup-dialog signup-drawer" aria-labelledby={titleId} data-lenis-prevent onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current)close();}}>
-  <div className="drawer-grid">
+  {done?<div className="earn-success-grid">
+   <section className="drawer-card earn-success-main">
+    <button type="button" className="drawer-close pill earn-success-close" onClick={close}>Close <Icon direction="close"/></button>
+    <div className="earn-success-art" aria-hidden="true"><span className="earn-success-orbit"/><span className="earn-success-orbit orbit-two"/><div className="earn-success-document"><FiFileText/><i/><i/><i/></div><div className="earn-success-check"><svg viewBox="0 0 32 32" fill="none"><path d="m8 16 5 5L24 10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg></div></div>
+    <div className="earn-success-copy"><span className="drawer-kicker">Application received</span><h2 id={titleId} ref={successTitle} tabIndex={-1}>You’re one step<br/>closer.</h2><p>Thank you for applying to BiznesXpo Earn! Your application is safely with us and is now awaiting review. We’re excited to learn more about the work you do.</p></div>
+    <div className="earn-success-footer"><span><FiMail aria-hidden="true"/> Look out for an email from BiznesXpo Earn, including in your spam folder.</span><button type="button" className="pill signup-button" onClick={close}>Back to website <Icon direction="e"/></button></div>
+   </section>
+   <aside className="drawer-card earn-success-next"><span className="drawer-kicker">Your next steps</span><h3>Good things<br/>start here.</h3><ol className="earn-success-timeline"><li><span className="earn-step-icon complete"><FiCheck/></span><div><strong>Application received</strong><p>Successfully submitted.</p></div></li><li aria-current="step"><span className="earn-step-icon current"><FiClock/></span><div><strong>Pending review</strong><p>Our team will assess your eligibility.</p><span className="earn-review-label"><i/> Awaiting review</span></div></li><li><span className="earn-step-icon"><FiMail/></span><div><strong>Hear from us</strong><p>We’ll contact you about the next steps if your application is a fit.</p></div></li></ol><p className="earn-success-note">No action needed right now. Please wait for approval and recording instructions before you begin.</p></aside>
+  </div>:<div className="drawer-grid">
    <div className="drawer-intro drawer-card">
     <span className="drawer-kicker">BiznesXpo Earn / Application</span>
-    <h2 id={titleId}>{done?"Interest registered.":"Make more from what you already do."}</h2>
-    <p>{done?"Your application has been received for review. Registration is not confirmation of acceptance.":"Tell us about yourself, your everyday work and the time you can commit to the programme."}</p>
+    <h2 id={titleId}>Make more from what you already do.</h2>
+    <p>Tell us about yourself, your everyday work and the time you can commit to the programme.</p>
    </div>
    <aside className="drawer-aside drawer-card">
     <button type="button" className="drawer-close pill" onClick={close} autoFocus>Close <Icon direction="close"/></button>
     <div><span className="drawer-kicker">Your next opportunity</span><h3>Real work.<br/>Real expertise.</h3><p>Record eligible hands-on tasks at your commercial workplace. You must commit to at least 12 recording hours per week. All applications and recordings are subject to review.</p></div>
    </aside>
-   {!done&&<form className="drawer-form" onSubmit={submit} onChange={()=>{if(status)setStatus("");}}>
+   <form className="drawer-form" onSubmit={submit} onChange={()=>{if(status)setStatus("");}}>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">01 / About you</span><h3>Let’s get to know you.</h3></div><div className="form-fields">
       <label>Full name<input name="name" autoComplete="name" required maxLength={120}/></label>
       <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
@@ -69,9 +79,9 @@ export default function Signup(){
       <p className="application-legal">Please read our <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a>, <a href="/cookies" target="_blank" rel="noopener noreferrer">Cookie policy</a> and <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of use</a> before applying.</p><label className="consent"><input type="checkbox" name="consent" value="yes" required/>I have read the privacy policy and agree to the website terms. I agree to be contacted about this programme and understand that recordings may be used for AI development. I will only record work I have permission to share.</label>
       <button className="pill signup-button" disabled={busy||!hoursValid} type="submit">{busy?"Submitting…":"Submit application"} <Icon direction="ne"/></button><p role="alert">{status}</p>
     </div></div>
-   </form>}
+   </form>
    <aside className="drawer-card drawer-guidance"><span className="drawer-kicker">Before you apply</span><h3>Keep it genuine.</h3><p>Only record real, eligible hands-on work. Never capture confidential information or compromise safety.</p><p>After reviewing your application, we will share the next steps if your work is a fit.</p></aside>
-  </div>
+  </div>}
  </dialog>
  </>;
 }
