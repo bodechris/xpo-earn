@@ -17,5 +17,6 @@ export const categories=[
  {name:"Pet or animal services"},
  {name:"Facilities or property management"},
  {name:"Medical or chemical lab work"},
+ {name:"Fashion, tailoring, sewing or garment production",video:"sewing.mp4"},
 ] as const;
 export const workNames=categories.map(category=>category.name);
