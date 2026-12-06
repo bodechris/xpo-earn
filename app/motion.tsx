@@ -16,14 +16,14 @@ export default function Motion(){
   const tick=(time:number)=>lenis.raf(time*1000);
   lenis.on("scroll",update);gsap.ticker.add(tick);
   const ctx=gsap.context(()=>{
-   gsap.from(".nav",{y:-24,autoAlpha:0,duration:1.1,ease,clearProps:"transform,opacity,visibility"});
-   gsap.from(".hero-copy > h1,.hero-copy > p,.hero-copy > .hero-actions,.hero-copy > .sub-link",{y:40,autoAlpha:0,duration:1.35,stagger:.09,ease,clearProps:"transform,opacity,visibility"});
-   const reveal=(selector:string,trigger:Element)=>{const nodes=trigger.querySelectorAll(selector);if(nodes.length)gsap.from(nodes,{y:48,autoAlpha:0,duration:1.25,stagger:.09,ease,scrollTrigger:{trigger,start:"top 86%",once:true},clearProps:"transform,opacity,visibility"});};
-   document.querySelectorAll(".hero-visual").forEach(el=>gsap.from(el,{y:48,autoAlpha:0,duration:1.4,ease,scrollTrigger:{trigger:el,start:"top 94%",once:true},clearProps:"transform,opacity,visibility"}));
-   document.querySelectorAll(".section").forEach(el=>{reveal(".editorial-label,h2,.offset-copy,.faq-intro,.notice,.signup-button",el);el.querySelectorAll(".metrics,.steps").forEach(group=>reveal(":scope > *",group));el.querySelectorAll("details").forEach(detail=>gsap.from(detail,{y:24,autoAlpha:0,duration:1,ease,scrollTrigger:{trigger:detail,start:"top 94%",once:true},clearProps:"transform,opacity,visibility"}));});
-   document.querySelectorAll(".work-section,.rejected-section").forEach(el=>{el.querySelectorAll(".eligibility-rules,.work-gallery,.extra-example,.work-exclusions,.work-apply,.rejected-video").forEach(item=>gsap.from(item,{y:36,autoAlpha:0,duration:1.2,ease,scrollTrigger:{trigger:item,start:"top 92%",once:true},clearProps:"transform,opacity,visibility"}));});
+   gsap.from(".nav",{y:-24,autoAlpha:0,duration:1.8,ease,clearProps:"transform,opacity,visibility"});
+   gsap.from(".hero-copy > h1,.hero-copy > p,.hero-copy > .hero-actions,.hero-copy > .sub-link",{y:40,autoAlpha:0,duration:1.8,stagger:.09,ease,clearProps:"transform,opacity,visibility"});
+   const reveal=(selector:string,trigger:Element)=>{const nodes=trigger.querySelectorAll(selector);if(nodes.length)gsap.from(nodes,{y:48,autoAlpha:0,duration:1.8,stagger:.09,ease,scrollTrigger:{trigger,start:"top 86%",once:true},clearProps:"transform,opacity,visibility"});};
+   document.querySelectorAll(".hero-visual").forEach(el=>gsap.from(el,{y:48,autoAlpha:0,duration:1.8,ease,scrollTrigger:{trigger:el,start:"top 94%",once:true},clearProps:"transform,opacity,visibility"}));
+   document.querySelectorAll(".section").forEach(el=>{reveal(".editorial-label,h2,.offset-copy,.faq-intro,.notice,.signup-button",el);el.querySelectorAll(".metrics,.steps").forEach(group=>reveal(":scope > *",group));el.querySelectorAll("details").forEach(detail=>gsap.from(detail,{y:24,autoAlpha:0,duration:1.8,ease,scrollTrigger:{trigger:detail,start:"top 94%",once:true},clearProps:"transform,opacity,visibility"}));});
+   document.querySelectorAll(".work-section,.rejected-section").forEach(el=>{el.querySelectorAll(".eligibility-rules,.work-gallery,.extra-example,.work-exclusions,.work-apply,.rejected-video").forEach(item=>gsap.from(item,{y:36,autoAlpha:0,duration:1.8,ease,scrollTrigger:{trigger:item,start:"top 92%",once:true},clearProps:"transform,opacity,visibility"}));});
    document.querySelectorAll(".feature").forEach(el=>reveal(".feature-copy",el));
-   document.querySelectorAll(".big-footer").forEach(el=>{reveal(".footer-main",el);el.querySelectorAll(".footer-links,.footer-word,.big-footer small").forEach(item=>gsap.from(item,{y:35,autoAlpha:0,duration:1.2,ease,scrollTrigger:{trigger:item,start:"top 95%",once:true},clearProps:"transform,opacity,visibility"}));});
+   document.querySelectorAll(".big-footer").forEach(el=>{reveal(".footer-main",el);el.querySelectorAll(".footer-links,.footer-word,.big-footer small").forEach(item=>gsap.from(item,{y:35,autoAlpha:0,duration:1.8,ease,scrollTrigger:{trigger:item,start:"top 95%",once:true},clearProps:"transform,opacity,visibility"}));});
   });
   const observer=new MutationObserver(()=>{if(document.querySelector("dialog[open]"))lenis.stop();else lenis.start();});
   document.querySelectorAll("dialog").forEach(d=>observer.observe(d,{attributes:true,attributeFilter:["open"]}));
