@@ -1,3 +1,4 @@
+import { emailHtml } from "./earn-email-template.mjs";
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { readFile, appendFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -35,7 +36,7 @@ for(const e of await read(file+".admin.jsonl")){
 console.log("Pending notifications:",jobs.filter(m=>!sent.has(m.key)).length);
 for(const m of jobs){
   const key=m.key;if(sent.has(key))continue;
-  try{const result=await client.send(new SendEmailCommand({FromEmailAddress:from,Destination:{ToAddresses:[m.to]},ReplyToAddresses:[admin],Content:{Simple:{Subject:{Data:m.subject,Charset:"UTF-8"},Body:{Text:{Data:m.body,Charset:"UTF-8"}}}}}),{abortSignal:AbortSignal.timeout(20000)});
+  try{const result=await client.send(new SendEmailCommand({FromEmailAddress:from,Destination:{ToAddresses:[m.to]},ReplyToAddresses:[admin],Content:{Simple:{Subject:{Data:m.subject,Charset:"UTF-8"},Body:{Text:{Data:m.body,Charset:"UTF-8"},Html:{Data:emailHtml(m),Charset:"UTF-8"}}}}}),{abortSignal:AbortSignal.timeout(20000)});
   await appendFile(journal,JSON.stringify({key,messageId:result.MessageId,at:new Date().toISOString()})+"\n",{mode:0o600});sent.add(key);console.log("SES accepted:",m.kind,result.MessageId);
   }catch(e){failed=true;console.error("Notification delivery failed:",m.kind,e.name,e.$metadata?.httpStatusCode||"");}
 }
