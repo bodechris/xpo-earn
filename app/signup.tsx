@@ -69,7 +69,7 @@ export default function Signup(){
       {start==="later"&&<label>Expected start date or timeframe<input name="startDetails" required maxLength={160}/></label>}
     </div></div>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">04 / Confirmation</span><h3>Ready to apply?</h3></div><div className="form-fields">
-      <label className="consent"><input type="checkbox" name="consent" value="yes" required/>I agree to be contacted about this programme and understand that recordings may be used for AI development. I will only record work I have permission to share.</label>
+      <p className="application-legal">Please read our <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a>, <a href="/cookies" target="_blank" rel="noopener noreferrer">Cookie policy</a> and <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of use</a> before applying.</p><label className="consent"><input type="checkbox" name="consent" value="yes" required/>I have read the privacy policy and agree to the website terms. I agree to be contacted about this programme and understand that recordings may be used for AI development. I will only record work I have permission to share.</label>
       <button className="pill signup-button" disabled={busy||inconsistent||belowMinimum} type="submit">{busy?"Submitting…":"Submit application"} <Icon direction="ne"/></button><p role="alert">{status}</p>
     </div></div>
    </form>}
