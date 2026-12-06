@@ -95,3 +95,11 @@ html{scroll-behavior:auto}body{background:#080808}
 @media(max-width:1000px){.form-block{grid-template-columns:1fr;gap:20px}.signup-drawer{width:calc(100% - 24px);inset:12px 12px 12px auto;height:calc(100dvh - 24px)}}
 @media(max-width:650px){.programme-discovery h2{font-size:clamp(29px,7vw,44px)}.signup-drawer{width:calc(100% - 16px);inset:8px 8px 8px auto;height:calc(100dvh - 16px)}.drawer-grid{grid-template-columns:1fr}.drawer-aside{grid-row:1;min-height:0;padding:14px 18px;flex-direction:row;align-items:center;gap:12px}.drawer-aside>div{display:none}.drawer-close{margin-left:auto}.drawer-intro{min-height:0}.drawer-intro h2{margin:20px 0 15px}.drawer-guidance{position:static}.drawer-card{padding:24px}.drawer-aside{padding:12px 18px}}
 @media(prefers-reduced-motion:reduce){.signup-drawer[open],.signup-drawer[open]::backdrop{animation:none!important}}
+
+/* The dialog may be opened from a centered hero: never inherit its alignment. */
+.signup-drawer,.signup-drawer .drawer-grid,.signup-drawer .drawer-card,.signup-drawer .form-block,.signup-drawer .form-fields,.signup-drawer label,.signup-drawer legend,.signup-drawer input,.signup-drawer select{text-align:left}
+.signup-drawer .drawer-card h2,.signup-drawer .drawer-card h3,.signup-drawer .drawer-card p,.signup-drawer .drawer-kicker{text-align:left}
+.signup-drawer .form-fields .availability-success{color:#8dd6a1;font-size:12px}
+.signup-drawer .form-fields .availability-hint{color:#999;font-size:12px}
+.signup-drawer .form-fields input[aria-invalid=true]{border-color:#ff7850}
+.signup-drawer .form-fields select{overflow:hidden;text-overflow:ellipsis}
