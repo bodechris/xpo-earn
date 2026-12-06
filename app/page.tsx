@@ -43,7 +43,7 @@ export default function Home() {
           <a className="pill discovery-button" href="#how">Discover how it works <Icon direction="s"/></a>
         </div>
         <div className="hero-visual">
-          <video className="hero-video" controls playsInline preload="metadata" src="/assets/Robots%20will%20also%20learn%20from%20humans%2C%20micro1%20robotics.mp4" aria-label="How robots learn from human work"/>
+          <video className="hero-video" controls playsInline preload="metadata" src="/assets/robots-will-learn-from-humans.mp4" aria-label="How robots learn from human work"/>
         </div>
         <div className="wave" aria-hidden="true"><svg viewBox="0 0 1440 280" preserveAspectRatio="none"><defs><linearGradient id="dune" x1="0" y1="0" x2="0.3" y2="1"><stop stopColor="#555"/><stop offset=".5" stopColor="#171717"/><stop offset="1" stopColor="#080808"/></linearGradient></defs><path fill="#262626" d="M0 110 Q260 195 550 110 T1440 35 V280 H0Z"/><path fill="url(#dune)" d="M0 150 Q420 240 780 130 T1440 0 V280 H0Z"/><path fill="#080808" d="M0 245 Q450 200 850 210 T1440 125 V280 H0Z"/></svg></div>
       </section>
