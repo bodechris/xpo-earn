@@ -2,6 +2,7 @@
 import { useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Icon from "./icons";
+import { workNames } from "./work-categories";
 
 export default function Signup(){
  const dialog=useRef<HTMLDialogElement>(null);
@@ -13,6 +14,7 @@ export default function Signup(){
  const hoursValid=daily!==""&&weekly!==""&&Number(daily)>=0.5&&Number(daily)<=24&&Number(weekly)>=0.5&&Number(weekly)<=168;
  const belowMinimum=weekly!==""&&Number(weekly)<12;
  const inconsistent=hoursValid&&(Number(weekly)>Number(daily)*7||Number(weekly)<Number(daily));
+ const hoursError=belowMinimum?"A minimum of 12 recording hours per week is required.":inconsistent?(Number(weekly)>Number(daily)*7?`At ${daily} hours per day, you can record at most ${Number(daily)*7} hours per week. Adjust your daily or weekly hours.`:"Weekly hours cannot be less than your hours per working day."):"";
  const [start,setStart]=useState("next-day");
  function open(){
   const d=dialog.current;if(!d||d.open)return;
@@ -48,7 +50,7 @@ export default function Signup(){
     <button type="button" className="drawer-close pill" onClick={close} autoFocus>Close <Icon direction="close"/></button>
     <div><span className="drawer-kicker">Your next opportunity</span><h3>Real work.<br/>Real expertise.</h3><p>Record eligible hands-on tasks at your commercial workplace. You must commit to at least 12 recording hours per week. All applications and recordings are subject to review.</p></div>
    </aside>
-   {!done&&<form className="drawer-form" onSubmit={submit}>
+   {!done&&<form className="drawer-form" onSubmit={submit} onChange={()=>{if(status)setStatus("");}}>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">01 / About you</span><h3>Let’s get to know you.</h3></div><div className="form-fields">
       <label>Full name<input name="name" autoComplete="name" required maxLength={120}/></label>
       <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
@@ -57,14 +59,12 @@ export default function Signup(){
     </div></div>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">02 / Your work</span><h3>What do you do?</h3></div><div className="form-fields">
       <label>Business or workplace name<input name="business" required maxLength={160}/></label>
-      <label>Occupation / type of work<input name="occupation" required maxLength={160}/></label>
-      <label>Tasks you could record<textarea name="tasks" required maxLength={1500} rows={4}/></label>
+      <label>Eligible work category<select name="occupation" defaultValue="" required><option value="" disabled>Select your type of work</option>{workNames.map(name=><option key={name} value={name}>{name}</option>)}</select></label>
     </div></div>
     <div className="drawer-card form-block"><div><span className="drawer-kicker">03 / Availability</span><h3>How much time can you commit?</h3><p>A minimum of 12 recording hours every week is required to participate.</p></div><div className="form-fields">
       <label>Typical recording hours per working day<input name="dailyHours" type="number" min="0.5" max="24" step="0.5" required placeholder="e.g. 2" value={daily} onChange={e=>{setDaily(e.target.value);setStatus("");}}/></label>
       <label>Consistent recording hours per week<input name="weeklyHours" type="number" min="12" max="168" step="0.5" required placeholder="e.g. 12" value={weekly} onChange={e=>{setWeekly(e.target.value);setStatus("");}} aria-invalid={inconsistent||belowMinimum} aria-describedby={titleId+"-hours"}/></label>
-      <div id={titleId+"-hours"} aria-live="polite">{inconsistent?<p className="availability-note">{Number(weekly)>Number(daily)*7?`At ${daily} hours per day, you can record at most ${Number(daily)*7} hours in a seven-day week. Increase your daily hours or reduce your weekly hours.`:"Weekly hours cannot be less than your recording hours per working day."}</p>:<p className="availability-note">Minimum: 12 hours per week. For example, 3 hours per day for 4 days equals 12 hours per week.</p>}{hoursValid&&!inconsistent&&<p>{Number(weekly)>=12?"Your stated availability meets the 12-hour weekly minimum.":"You must be able to commit at least 12 hours per week to apply."}</p>}</div>
-      {belowMinimum&&<p className="availability-note" role="alert">Applications below 12 recording hours per week cannot be accepted.</p>}
+      <div id={titleId+"-hours"} aria-live="polite">{hoursError?<p className="availability-note" role="alert">{hoursError}</p>:hoursValid?<p className="availability-success">Your availability meets the 12-hour weekly minimum.</p>:<p className="availability-hint">For example, 3 hours per day for 4 days equals 12 hours per week.</p>}</div>
       <label>How soon can you start?<select name="start" value={start} onChange={e=>setStart(e.target.value)} required><option value="next-day">Next day after approval</option><option value="within-week">Within one week of approval</option><option value="within-two-weeks">Within two weeks of approval</option><option value="later">Later / other</option></select></label>
       {start==="later"&&<label>Expected start date or timeframe<input name="startDetails" required maxLength={160}/></label>}
     </div></div>
